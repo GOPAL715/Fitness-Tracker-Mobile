@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Health Connect is a separate app on the device; without this <queries> entry
+         the package-visibility rules hide it and getSdkStatus reports unavailable. -->
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Verified App Links for the deployed web origin: reminder and tab links
+                 open the app once the domain's assetlinks.json is verified (see
+                 public/.well-known/assetlinks.json). The fittrack:// scheme below is
+                 the always-available fallback used by shortcuts/widgets. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="fitness-tracker-sepia-nine.vercel.app"
+                    android:pathPrefix="/reminders/"
+                    android:scheme="https" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="fittrack" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!-- Health Connect rationale (required since Android 14): without an activity
+             handling VIEW_PERMISSION_USAGE / HEALTH_PERMISSIONS, Health Connect finishes
+             every permission request as denied instantly, with no UI. -->
+        <activity
+            android:name=".PermissionsRationaleActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".PermissionsRationaleActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+
+        <receiver
+            android:name=".FitTrackWidgetProvider"
+            android:exported="false"
+            android:label="AI FitTrack">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_fittrack_info" />
+        </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"></meta-data>
+        </provider>
+
+        <!-- Health Connect permission rationales (read side). Current Health Connect
+             builds finish the permission request instantly as denied when the rationale
+             for a record type is missing — the sheet never appears and the app is never
+             recorded in Health Connect's app list (found by physical-device smoke).
+             Keys follow the documented android.health.connect.read.<RecordClass> naming. -->
+        <meta-data android:name="android.health.connect.read.StepsRecord" android:value="@string/health_connect_read_steps_rationale" />
+        <meta-data android:name="android.health.connect.read.ActiveCaloriesBurnedRecord" android:value="@string/health_connect_read_active_calories_rationale" />
+        <meta-data android:name="android.health.connect.read.WeightRecord" android:value="@string/health_connect_read_weight_rationale" />
+        <meta-data android:name="android.health.connect.read.BodyFatRecord" android:value="@string/health_connect_read_body_fat_rationale" />
+    </application>
+
+    <!-- Permissions -->
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Foreground-only GPS for the outdoor workout recorder (the app's core route
+         feature). Declared in Play Console's location declaration; see
+         docs/store-release.md. No background location permission is requested. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Health Connect read permissions for the in-shell sync (declared in Play
+         Console's Health Connect permissions form; runtime grant via the system
+         permission flow, never at install time). -->
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_BODY_FAT" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+</manifest>

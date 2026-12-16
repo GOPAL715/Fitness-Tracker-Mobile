@@ -1,0 +1,11 @@
+{
+	"appId": "app.fittrack.mobile",
+	"appName": "AI FitTrack",
+	"webDir": "../dist",
+	"android": {
+		"allowMixedContent": false
+	},
+	"server": {
+		"androidScheme": "https"
+	}
+}

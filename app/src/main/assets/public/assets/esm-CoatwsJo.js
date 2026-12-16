@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-VRtHE-La.js","assets/dist-Cly5Rpas.js"])))=>i.map(i=>d[i]);
+import{t as e}from"./preload-helper-BZ1Pz5am.js";import{n as t}from"./dist-Cly5Rpas.js";var n=t(`App`,{web:()=>e(()=>import(`./web-VRtHE-La.js`).then(e=>new e.AppWeb),__vite__mapDeps([0,1]))});export{n as App};
