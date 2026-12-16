@@ -3,7 +3,7 @@ import SwiftUI
 /// FitTrack HealthKit companion shell: paste the backend URL and a refresh token
 /// from a signed-in FitTrack session once, grant HealthKit read access, and sync
 /// the last 30 days of steps / active calories / weight / body fat to the server
-/// ingest endpoint. Credentials live only in this app's UserDefaults on-device;
+/// ingest endpoint. Credentials live in the iOS Keychain;
 /// the refresh token IS the credential — treat the app like a signed-in session.
 @main
 struct FitTrackCompanionApp: App {
@@ -19,8 +19,8 @@ struct FitTrackCompanionApp: App {
 
 struct ContentView: View {
     @AppStorage("baseURL") private var baseURL = ""
-    @AppStorage("refreshToken") private var refreshToken = ""
-    @AppStorage("accessToken") private var accessToken = ""
+    @State private var refreshToken = KeychainStore.get("refreshToken")
+    @State private var accessToken = KeychainStore.get("accessToken")
     @AppStorage("deviceID") private var deviceID = ""
     @State private var status = "Not synced yet"
     @State private var busy = false
@@ -51,6 +51,7 @@ struct ContentView: View {
             }
         }
         .disabled(busy)
+        .onChange(of: refreshToken) { _, value in KeychainStore.set(value, account: "refreshToken") }
     }
 
     private func api() -> FitTrackAPI {
@@ -78,6 +79,7 @@ struct ContentView: View {
         if !accessToken.isEmpty { return accessToken }
         let fresh = try await api().refreshAccessToken(refreshToken: refreshToken)
         accessToken = fresh
+        KeychainStore.set(fresh, account: "accessToken")
         return fresh
     }
 

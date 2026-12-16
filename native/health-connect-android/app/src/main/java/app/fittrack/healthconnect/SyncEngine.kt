@@ -21,7 +21,7 @@ object SyncEngine {
     }
 
     suspend fun sync(context: Context): Outcome {
-        val prefs = context.getSharedPreferences("fittrack_sync", Context.MODE_PRIVATE)
+        val prefs = SecurePrefs.get(context)
         val baseUrl = prefs.getString("base_url", null)?.takeIf { it.isNotBlank() }
             ?: return Outcome.Failed("set the backend URL first")
         val refreshToken = prefs.getString("refresh_token", null)?.takeIf { it.isNotBlank() }

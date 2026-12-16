@@ -62,7 +62,13 @@ final class FitTrackAPI: Sendable {
             "timezone": timezone,
         ]
         let body = try JSONSerialization.data(withJSONObject: payload)
-        _ = try await post(path: "/health/devices/\(deviceID)/records", body: body, token: token)
+        let response = try await post(path: "/health/devices/\(deviceID)/records", body: body, token: token)
+        let object = try JSONSerialization.jsonObject(with: response) as? [String: Any]
+        let rejected = object?["records_rejected"] as? Int ?? 0
+        if rejected > 0 {
+            let reasons = object?["rejected_reasons"] ?? [:]
+            throw APIError(status: 422, message: "server rejected \(rejected) health record(s): \(reasons)")
+        }
     }
 
     private func post(path: String, body: Data, token: String?) async throws -> Data {

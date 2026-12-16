@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
                 else "${missing.size} permission(s) not granted — sync will miss those types",
             )
         }
-        prefs = getSharedPreferences("fittrack_sync", Context.MODE_PRIVATE)
+        prefs = SecurePrefs.get(this)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

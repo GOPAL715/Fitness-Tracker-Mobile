@@ -31,16 +31,21 @@ ingest API: `POST /api/v1/health/devices/{id}/records`.
 5. The app displays the refreshed totals after a successful sync.
 
 The Android clients use a Health Connect changes token for incremental sync,
-but also read the trailing 30-day window. The merge is intentional: it repairs
+but also read and merge the trailing 30-day window. The merge is intentional: it repairs
 devices that received an older token before their first backfill. Replaying a
 record is safe because the server upserts by `record_id`.
 
+The clients inspect the server's `records_rejected` response. A rejected batch
+fails the sync and does not advance the Health Connect token or HealthKit anchor,
+so validation or timezone errors can be corrected and retried instead of silently
+losing records.
+
 ## Android build
 
-1. From the parent project, build and sync the web assets:
+1. Install this repository's Capacitor dependencies and sync the bundled web assets:
 
    ```powershell
-   npm run build
+   npm install
    npx cap sync android
    ```
 
@@ -81,6 +86,9 @@ The mobile app needs a running FitTrack backend and an authenticated user. The
 backend requires a valid IANA timezone before it accepts health records. The
 mobile payload includes the device timezone, and the server stores the latest
 successful sync state per device.
+
+The Android companion stores credentials in Keystore-backed encrypted preferences.
+The iOS companion must use Keychain storage when its Xcode project is created.
 
 Do not commit passwords, refresh tokens, `google-services.json`, signing keys,
 Health Connect exports, or real health data. Use the example configuration in

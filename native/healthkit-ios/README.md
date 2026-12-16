@@ -45,7 +45,7 @@ the Xcode project shell is step 1 below.
 Same pairing as the Android companion: enter the backend API URL
 (`https://…/api/v1`) and a refresh token from a signed-in FitTrack session, grant
 HealthKit read permission, register the device, then sync. The refresh token is a
-full credential (30-day rotating) stored only in this app's UserDefaults on the
+full credential (30-day rotating) stored only in this app's Keychain on the
 phone — treat the companion like a signed-in session.
 
 ## Sync design

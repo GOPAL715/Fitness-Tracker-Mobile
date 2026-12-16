@@ -68,14 +68,20 @@ class FitTrackApi(private val baseUrl: String) {
         records: JSONArray,
         timezone: String,
         deletedIds: JSONArray = JSONArray(),
-    ): String {
+    ): Int {
         val body = JSONObject()
             .put("records", records)
             .put("deleted_record_ids", deletedIds)
             .put("permission_status", "granted")
             .put("timezone", timezone)
             .toString()
-        return post("/health/devices/$deviceId/records", body, accessToken)
+        val response = JSONObject(post("/health/devices/$deviceId/records", body, accessToken))
+        val rejected = response.optInt("records_rejected", 0)
+        if (rejected > 0) {
+            val reasons = response.optJSONObject("rejected_reasons")?.toString().orEmpty()
+            throw ApiException(422, "server rejected $rejected health record(s): $reasons")
+        }
+        return rejected
     }
 
     private fun post(path: String, body: String, token: String?): String {

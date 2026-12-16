@@ -27,9 +27,9 @@ enum BackgroundSync {
                 if !forceRefresh, let stored = defaults.string(forKey: "accessToken"), !stored.isEmpty {
                     return stored
                 }
-                let refresh = defaults.string(forKey: "refreshToken") ?? ""
+                let refresh = KeychainStore.get("refreshToken")
                 let fresh = try await api.refreshAccessToken(refreshToken: refresh)
-                defaults.set(fresh, forKey: "accessToken")
+                KeychainStore.set(fresh, account: "accessToken")
                 return fresh
             }
             let anchorData = defaults.data(forKey: "hkAnchor")
