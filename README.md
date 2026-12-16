@@ -1,12 +1,41 @@
-# FitTrack Mobile
+# Fitness-Tracker-Mobile
 
-Standalone Android mobile application for FitTrack.
+Mobile clients for FitTrack, maintained independently from the web application
+and backend.
 
-This project contains the Capacitor Android shell, native Health Connect bridge,
-push integration, biometric lock, and widget. The web application and backend
-remain in the parent repository.
+## What is included
 
-## Build
+- `app/` — Capacitor Android application shell.
+- `app/src/main/java/app/fittrack/mobile/FitTrackHealthPlugin.kt` — Android
+  Health Connect bridge used by the in-app sync button.
+- `native/health-connect-android/` — standalone Android Health Connect
+  companion, including delta sync, 30-day backfill, permissions, and
+  WorkManager background sync.
+- `native/healthkit-ios/` — iOS HealthKit companion and upload contract.
+- `native/ios-widget/` — iOS widget source for today's activity summary.
+- `native/watchos/` — watchOS steps glance app.
+- `native/wear-os/` — Wear OS steps display app.
+- `README.md` — this setup and architecture guide.
+
+The web frontend and Spring backend remain in the parent FitTrack repository.
+This repository communicates with the backend through the documented health
+ingest API: `POST /api/v1/health/devices/{id}/records`.
+
+## Health-data flow
+
+1. Android Health Connect or Apple Health provides source records.
+2. The mobile bridge reads steps, active calories, weight, and body fat.
+3. The mobile client uploads records with the user's timezone and device id.
+4. The backend validates, deduplicates by source record id, and recomputes
+   daily aggregates.
+5. The app displays the refreshed totals after a successful sync.
+
+The Android clients use a Health Connect changes token for incremental sync,
+but also read the trailing 30-day window. The merge is intentional: it repairs
+devices that received an older token before their first backfill. Replaying a
+record is safe because the server upserts by `record_id`.
+
+## Android build
 
 1. From the parent project, build and sync the web assets:
 
@@ -22,12 +51,44 @@ remain in the parent repository.
    ```
 
 3. Install the APK on an Android device with Health Connect available. Grant
-   Health Connect permissions in the app, then use Profile → Health integrations
-   → Sync now.
+   all requested Health Connect read permissions, configure the backend URL,
+   sign in, then use Profile → Health integrations → Sync now.
 
-## Relationship to the parent project
+For the standalone companion:
 
-This is an independent nested Git repository copied from `native/android` so it
-can be versioned and opened as a mobile-only project. Changes to the mobile app
-should be committed here; shared web/backend changes stay in the parent repo.
+```powershell
+cd native/health-connect-android
+.\gradlew.bat assembleDebug
+```
+
+Open the generated project in Android Studio when the Gradle wrapper cannot
+download its distribution in a restricted environment.
+
+## iOS and wearable clients
+
+`native/healthkit-ios` is an Xcode/Swift companion and requires macOS, Xcode,
+HealthKit entitlements, and a physical iPhone for a real HealthKit test.
+`native/ios-widget` and `native/watchos` are extension sources that must be
+added to an Xcode workspace. `native/wear-os` is built with Android Studio on a
+Wear OS device or emulator.
+
+These targets share the same server ingest contract and should never send raw
+health data to analytics or third-party services.
+
+## Backend configuration
+
+The mobile app needs a running FitTrack backend and an authenticated user. The
+backend requires a valid IANA timezone before it accepts health records. The
+mobile payload includes the device timezone, and the server stores the latest
+successful sync state per device.
+
+Do not commit passwords, refresh tokens, `google-services.json`, signing keys,
+Health Connect exports, or real health data. Use the example configuration in
+the parent repository when setting up local development.
+
+## Repository relationship
+
+This is an independent Git repository copied from the mobile portions of the
+parent project. Mobile-only changes should be committed here. Shared API
+contract changes must be coordinated with the parent web/backend repository.
 
