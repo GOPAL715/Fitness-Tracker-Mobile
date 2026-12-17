@@ -42,29 +42,51 @@ losing records.
 
 ## Android build
 
-1. Install this repository's Capacitor dependencies and sync the bundled web assets:
+The Android Gradle project lives at this repository's root (`app/` module); the
+reviewed web bundle is vendored at `app/src/main/assets/public`. Gradle builds
+directly from there — `cap sync` is not used (its `webDir` would point at the
+same directory it copies into).
+
+1. Install the Capacitor plugin dependencies (`capacitor.settings.gradle`
+   includes them from `node_modules`):
 
    ```powershell
-   npm install
-   npx cap sync android
+   npm ci
    ```
 
 2. Open this directory in Android Studio, or run:
 
    ```powershell
-   .\gradlew.bat assembleDebug
+   .\gradlew.bat :app:assembleDebug
    ```
 
 3. Install the APK on an Android device with Health Connect available. Grant
-   all requested Health Connect read permissions, configure the backend URL,
-   sign in, then use Profile → Health integrations → Sync now.
+   all requested Health Connect read permissions, sign in, then use
+   Profile → Health integrations → Sync now.
+
+To refresh the bundled web app from the parent FitTrack repository, build it
+there (`npm run build`) and copy its `dist/` contents over
+`app/src/main/assets/public/`.
+
+To build a signed release, generate a Play upload key once (or copy the parent
+repo's `native/signing/` folder to `signing/` here):
+
+```powershell
+.\scripts\generate-upload-keystore.ps1
+.\gradlew.bat :app:assembleRelease
+```
+
+`signing/` is gitignored; never commit the keystore or `key.properties`.
 
 For the standalone companion:
 
 ```powershell
 cd native/health-connect-android
-.\gradlew.bat assembleDebug
+.\gradlew.bat testDebugUnitTest assembleDebug
 ```
+
+Both Android unit-test suites (companion sync batching + app module) run in CI
+on every push via `.github/workflows/`.
 
 Open the generated project in Android Studio when the Gradle wrapper cannot
 download its distribution in a restricted environment.

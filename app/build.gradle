@@ -1,11 +1,11 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
-// Release signing from native/signing/key.properties (gitignored; generate once with
+// Release signing from signing/key.properties in this repo (gitignored; generate once with
 // scripts/generate-upload-keystore.ps1). Without it the release bundle is unsigned —
 // useful for CI compile checks, rejected by Play Console. Never commit the keystore.
 def signingProps = new Properties()
-def signingPropsFile = rootProject.file("../signing/key.properties")
+def signingPropsFile = rootProject.file("signing/key.properties")
 if (signingPropsFile.exists()) {
     signingProps.load(new FileInputStream(signingPropsFile))
 }

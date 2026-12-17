@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "description": "FitTrack mobile clients and native companions",
   "scripts": {
-    "sync:android": "npx cap sync android",
-    "build:android": "npm run sync:android && gradlew.bat :app:assembleDebug"
+    "build:android": "gradlew.bat :app:assembleDebug",
+    "test:companion": "cd native/health-connect-android && gradlew.bat testDebugUnitTest"
   },
   "dependencies": {
     "@capacitor/android": "^7.1.2",
@@ -14,9 +14,6 @@
     "@capacitor/push-notifications": "^7.0.7",
     "@capacitor/status-bar": "^7.0.2",
     "capacitor-native-biometric": "^4.2.2"
-  },
-  "devDependencies": {
-    "@capacitor/cli": "^7.1.2"
   },
   "overrides": {
     "tar": "^8.1.9"

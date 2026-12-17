@@ -1,7 +1,7 @@
 {
 	"appId": "app.fittrack.mobile",
 	"appName": "AI FitTrack",
-	"webDir": "../dist",
+	"webDir": "public",
 	"android": {
 		"allowMixedContent": false
 	},

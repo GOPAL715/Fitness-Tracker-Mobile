@@ -14,7 +14,9 @@ class HealthConnectSyncTest {
     @Test
     fun batchesNeverExceedServerLimit() {
         val input = JSONArray()
-        repeat(951) { input.put(it) }
+        // chunked() batches JSONObject records (the shape the bridge emits); putting
+        // raw ints here threw JSONException "not a JSONObject".
+        repeat(951) { input.put(org.json.JSONObject().put("index", it)) }
 
         val batches = HealthConnectSync.chunked(input)
 

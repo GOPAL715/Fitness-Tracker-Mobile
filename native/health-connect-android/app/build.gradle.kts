@@ -43,4 +43,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
     testImplementation("junit:junit:4.13.2")
+    // Real org.json for JVM unit tests: android.jar's stub throws "Method ... not mocked"
+    // for JSONArray/JSONObject, which made HealthConnectSyncTest fail 3/3.
+    testImplementation("org.json:json:20240303")
 }

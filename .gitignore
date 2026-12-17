@@ -10,4 +10,7 @@ externalNativeBuild/
 *.apk
 *.aab
 google-services.json
+signing/
+*.jks
+*.keystore
 

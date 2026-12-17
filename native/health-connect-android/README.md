@@ -14,21 +14,15 @@ steps/calories, latest-per-day for weight/body fat) and upserts by `record_id`, 
 re-running a sync is idempotent. Values are sent in Health Connect native units
 (`count`, `kcal`, `kg`, `percent`); the server converts exactly once.
 
-## Honest status
+## Status
 
-**Source-complete, not compiled in this repo's environment** — the build machine
-has no Android SDK. Everything needed to build in Android Studio is here
-(Gradle project, manifest, Kotlin sources); the first compile happens on a machine
-with the SDK. Known integration points to verify at first build:
-
-- The connect-client version API surface (`1.1.0-alpha06` pinned in `app/build.gradle.kts`),
-  including the changes-API types used for delta sync (`ChangeTokenRequest`,
-  `getChanges`, `UpsertedRecord`/`DeletedRecord`)
-- the permission-rationale activity wiring against that version
+Compiled and unit-tested in CI on every push (`Health Connect companion build`
+workflow: `testDebugUnitTest assembleDebug`). Health Connect client
+`1.1.0` stable, AGP 8.9.1, `compileSdk 36`.
 
 ## Build
 
-Prerequisites: Android Studio (Hedgehog+) with Android SDK 34, JDK 17.
+Prerequisites: Android Studio with Android SDK 36, JDK 17 or newer.
 
 ```bash
 cd native/health-connect-android
@@ -55,9 +49,9 @@ Or from the CLI with the Android SDK installed:
    then **Sync now**.
 
 The refresh token is a full credential for the account (30-day rotating). It is
-stored only in this app's private preferences on the phone. Treat the companion
-like a signed-in session; uninstalling it does not revoke the token — sign out
-everywhere in FitTrack to revoke.
+stored in Keystore-backed encrypted preferences (`SecurePrefs`, AES-256-GCM) on
+the phone. Treat the companion like a signed-in session; uninstalling it does
+not revoke the token — sign out everywhere in FitTrack to revoke.
 
 ## Sync design
 
