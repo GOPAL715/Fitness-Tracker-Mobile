@@ -1,0 +1,1 @@
+import{c as e,i as t}from"./apiClient-Tccoo37W.js";import"./index-NiwJGmyY.js";async function n(e=`full`){let n=await t(`/app-data?catalog=${e}`);return n.appData??n.data??n}async function r(n,r){return t(`/water`,{method:`POST`,...e({amount:r,oz:r})})}export{r as addWater,n as getAppData};

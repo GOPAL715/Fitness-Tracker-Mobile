@@ -6,8 +6,11 @@ and backend.
 ## What is included
 
 - `app/` — Capacitor Android application shell.
-- `app/src/main/java/app/fittrack/mobile/FitTrackHealthPlugin.kt` — Android
-  Health Connect bridge used by the in-app sync button.
+- `app/src/main/java/app/fittrack/mobile/` — Android Health Connect bridge
+  (`FitTrackHealthPlugin.kt`, `HealthConnectReader.kt`), the automatic sync
+  (`BackgroundSyncWorker.kt` + `BackgroundSyncEngine.kt`, WorkManager ~hourly)
+  and the native session broker (`BackgroundSyncStore.kt`) it shares with the
+  web layer so refresh-token rotation has a single owner.
 - `native/health-connect-android/` — standalone Android Health Connect
   companion, including delta sync, 30-day backfill, permissions, and
   WorkManager background sync.
@@ -30,10 +33,24 @@ ingest API: `POST /api/v1/health/devices/{id}/records`.
    daily aggregates.
 5. The app displays the refreshed totals after a successful sync.
 
-The Android clients use a Health Connect changes token for incremental sync,
-but also read and merge the trailing 30-day window. The merge is intentional: it repairs
-devices that received an older token before their first backfill. Replaying a
-record is safe because the server upserts by `record_id`.
+The in-shell Android app aggregates steps and active calories on-device per
+local day with Health Connect's own `aggregate()` API (one stable record per
+day, `fittrack-hc-steps-<date>` / `fittrack-hc-active-calories-<date>`, so the
+totals match the Health Connect app and replaying a sync updates today's total
+in place); weight and body fat stay raw instant records with their Health
+Connect ids. The standalone Android companion uses a Health Connect changes
+token for incremental sync and merges the trailing 30-day window; replaying a
+record is safe for every client because the server upserts by `record_id`.
+
+Sync in the Android shell is automatic: once you have signed in and tapped
+**Sync phone health data** once (which registers the device and grants the
+Health Connect permissions), the app re-syncs when it opens, whenever it
+returns to the foreground, every few minutes while it stays open, and about
+once an hour in the background via WorkManager (`BackgroundSyncWorker`) even
+when the app is closed. The manual button still works and reports errors
+explicitly; Profile shows when automatic sync is on and when it last ran. The
+native worker skips silently while signed out, when Health Connect permission
+is missing, or when the token pair can no longer be refreshed.
 
 The clients inspect the server's `records_rejected` response. A rejected batch
 fails the sync and does not advance the Health Connect token or HealthKit anchor,
@@ -62,7 +79,9 @@ same directory it copies into).
 
 3. Install the APK on an Android device with Health Connect available. Grant
    all requested Health Connect read permissions, sign in, then use
-   Profile → Health integrations → Sync now.
+   Profile → Health integrations → Sync phone health data once. Automatic
+   sync (foreground + hourly background) is armed from that point on; Profile
+   shows "Automatic sync is on — last synced …".
 
 To refresh the bundled web app from the parent FitTrack repository, build it
 there (`npm run build`) and copy its `dist/` contents over
