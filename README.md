@@ -47,10 +47,13 @@ Sync in the Android shell is automatic: once you have signed in and tapped
 Health Connect permissions), the app re-syncs when it opens, whenever it
 returns to the foreground, every few minutes while it stays open, and about
 once an hour in the background via WorkManager (`BackgroundSyncWorker`) even
-when the app is closed. The manual button still works and reports errors
-explicitly; Profile shows when automatic sync is on and when it last ran. The
-native worker skips silently while signed out, when Health Connect permission
-is missing, or when the token pair can no longer be refreshed.
+when the app is closed. While the Today tab is open and visible, the step tile
+also polls Health Connect's today total every 5 seconds (`readTodayTotals`, one
+local aggregate read, no upload) so the count climbs live as you walk. The
+manual button still works and reports errors explicitly; Profile shows when
+automatic sync is on and when it last ran. The native worker skips silently
+while signed out, when Health Connect permission is missing, or when the token
+pair can no longer be refreshed.
 
 The clients inspect the server's `records_rejected` response. A rejected batch
 fails the sync and does not advance the Health Connect token or HealthKit anchor,
